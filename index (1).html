@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulaire Interactif </title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a1f4e;
+    --red: #e63946;
+    --cream: #fdf6ec;
+    --gold: #f4a417;
+    --light: #fff8f0;
+    --card-bg: #ffffff;
+    --shadow: 0 8px 32px rgba(26,31,78,0.13);
+    --radius: 18px;
+    --accent: #2ec4b6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--navy) 60%, #2d3580 100%);
+    color: white;
+    padding: 28px 20px 20px;
+    text-align: center;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(26,31,78,0.3);
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    letter-spacing: 1px;
+  }
+  header h1 span { color: var(--gold); }
+  .flag { font-size: 1.6rem; margin: 0 8px; }
+
+  /* NAV */
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 14px 16px 10px;
+    background: var(--navy);
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  nav button {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  nav button:hover, nav button.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--navy);
+  }
+
+  /* MAIN LAYOUT */
+  main { max-width: 1100px; margin: 0 auto; padding: 30px 16px 60px; }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--navy);
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-subtitle {
+    color: #666; font-size: 0.9rem; margin-bottom: 24px; font-weight: 600;
+  }
+
+  /* CATEGORY PAGE */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ACTIVITY TABS */
+  .activity-tabs {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px;
+  }
+  .activity-tab {
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 30px;
+    padding: 8px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--navy);
+  }
+  .activity-tab:hover, .activity-tab.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+  }
+
+  /* ACTIVITY AREAS */
+  .activity-area { display: none; }
+  .activity-area.active { display: block; }
+
+  /* FLASHCARDS */
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 22px;
+  }
+  .flashcard-wrapper { perspective: 1000px; }
+  .flashcard {
+    width: 100%; padding-top: 130%;
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.4,2,.6,1);
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back {
+    position: absolute; top:0; left:0; right:0; bottom:0;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 18px 14px 14px;
+    box-shadow: var(--shadow);
+    gap: 10px;
+  }
+  .flashcard-front {
+    background: white;
+    border: 2.5px solid #eee;
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, var(--navy), #2d3580);
+    color: white;
+    transform: rotateY(180deg);
+  }
+  .card-emoji { font-size: 2.8rem; line-height: 1; }
+  .card-word {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--navy);
+  }
+  .card-audio-btn {
+    background: var(--gold);
+    border: none;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s;
+    flex-shrink: 0;
+  }
+  .card-audio-btn:hover { transform: scale(1.15); }
+  .card-hint { font-size: 0.75rem; color: #aaa; }
+  .card-def { font-size: 0.9rem; text-align: center; line-height: 1.5; opacity: 0.9; }
+  .card-translation { font-size: 0.82rem; opacity: 0.7; font-style: italic; margin-top: 4px; }
+
+  /* MATCH ACTIVITY */
+  .match-container {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    max-width: 700px;
+  }
+  .match-col h3 { font-size: 1rem; color: var(--navy); margin-bottom: 12px; font-weight: 800; }
+  .match-item {
+    background: white;
+    border: 2.5px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.92rem;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .match-item:hover { border-color: var(--accent); background: #f0fffe; }
+  .match-item.selected { border-color: var(--gold); background: #fff8e0; }
+  .match-item.correct { border-color: #2ecc71; background: #eafaf1; color: #27ae60; }
+  .match-item.incorrect { border-color: var(--red); background: #fdecea; animation: shake 0.3s; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+  }
+
+  /* GUESS / WRITE */
+  .guess-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 40px 30px;
+    max-width: 500px;
+    text-align: center;
+  }
+  .guess-emoji { font-size: 5rem; margin-bottom: 16px; display: block; }
+  .guess-desc { font-size: 1.1rem; color: #555; margin-bottom: 20px; line-height: 1.6; }
+  .accent-bar {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .accent-btn {
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: background 0.15s;
+  }
+  .accent-btn:hover { background: var(--red); }
+  .guess-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2.5px solid #ddd;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    outline: none;
+    margin-bottom: 14px;
+    transition: border 0.2s;
+  }
+  .guess-input:focus { border-color: var(--gold); }
+  .btn-primary {
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 32px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 15px rgba(230,57,70,0.3);
+    margin: 4px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(230,57,70,0.4); }
+  .btn-secondary {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 30px;
+    padding: 12px 32px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s;
+    margin: 4px;
+  }
+  .btn-secondary:hover { transform: translateY(-2px); }
+  .feedback {
+    margin-top: 16px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: none;
+  }
+  .feedback.correct { background: #eafaf1; color: #27ae60; border: 2px solid #2ecc71; display: block; }
+  .feedback.incorrect { background: #fdecea; color: #c0392b; border: 2px solid var(--red); display: block; }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: #eee;
+    border-radius: 20px;
+    height: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 20px;
+    transition: width 0.5s;
+  }
+  .progress-label { font-size: 0.82rem; color: #888; margin-bottom: 6px; font-weight: 700; }
+
+  /* SCORE */
+  .score-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--gold);
+    color: var(--navy);
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  /* COLORS GRID */
+  .colors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+  }
+  .color-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .color-card:hover { transform: translateY(-4px); }
+  .color-swatch { height: 80px; width: 100%; }
+  .color-info {
+    background: white;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .color-info .word { font-weight: 800; font-size: 1rem; color: var(--navy); }
+  .color-info .en { font-size: 0.78rem; color: #888; }
+
+  /* BODY PARTS */
+  .body-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+  .body-card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 14px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 4px 16px rgba(26,31,78,0.09);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .body-card:hover { transform: translateY(-3px); }
+  .body-card .emoji { font-size: 2rem; }
+  .body-card .word { font-weight: 800; font-size: 1rem; color: var(--navy); }
+  .body-card .en { font-size: 0.78rem; color: #888; }
+
+  /* CALENDAR */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .cal-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(26,31,78,0.09);
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .cal-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .cal-card .num { font-size: 1.8rem; font-weight: 900; color: var(--red); font-family: 'Playfair Display', serif; }
+  .cal-card .fr { font-weight: 800; font-size: 1rem; color: var(--navy); }
+  .cal-card .en { font-size: 0.78rem; color: #888; }
+
+  /* VERBS */
+  .verbs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .verb-card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 16px;
+    box-shadow: 0 4px 16px rgba(26,31,78,0.09);
+    cursor: pointer;
+    transition: transform 0.15s;
+    border-left: 4px solid var(--accent);
+  }
+  .verb-card:hover { transform: translateY(-3px); }
+  .verb-card .infinitive { font-weight: 800; font-size: 1.05rem; color: var(--navy); }
+  .verb-card .meaning { font-size: 0.82rem; color: #666; margin-top: 3px; }
+  .verb-card .example { font-size: 0.78rem; color: var(--accent); margin-top: 6px; font-style: italic; }
+
+  /* CONGRATULATIONS */
+  .congrats {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+  }
+  .congrats.show { display: block; }
+  .congrats h2 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--navy); margin-bottom: 10px; }
+  .confetti { font-size: 3rem; animation: bounce 0.6s infinite alternate; display: block; }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-10px)} }
+
+  /* NAVIGATION ARROWS */
+  .nav-arrows {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 24px;
+  }
+  .nav-arrows span { font-weight: 700; color: #888; font-size: 0.9rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .match-container { grid-template-columns: 1fr; }
+    .flashcard-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* LISTEN ACTIVITY */
+  .listen-options {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    max-width: 420px; margin-top: 20px;
+  }
+  .listen-option {
+    background: white;
+    border: 2.5px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .listen-option:hover { border-color: var(--accent); }
+  .listen-option.correct { border-color: #2ecc71; background: #eafaf1; }
+  .listen-option.incorrect { border-color: var(--red); background: #fdecea; }
+  .big-audio {
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 80px; height: 80px;
+    font-size: 2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin: 20px auto;
+    box-shadow: 0 4px 20px rgba(26,31,78,0.3);
+    transition: transform 0.15s;
+  }
+  .big-audio:hover { transform: scale(1.08); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="flag">🇫🇷</span> Mon <span>Français</span> – Vocabulaire Interactif <span class="flag">🇫🇷</span></h1>
+</header>
+
+<nav id="mainNav">
+  <button class="active" onclick="showPage('chambre')">🛏️ La Chambre</button>
+  <button onclick="showPage('nature')">🏞️ La Nature</button>
+  <button onclick="showPage('ville')">🏙️ La Ville</button>
+  <button onclick="showPage('identite')">👤 L'Identité</button>
+  <button onclick="showPage('couleurs')">🎨 Les Couleurs</button>
+  <button onclick="showPage('corps')">🧍 Le Corps</button>
+  <button onclick="showPage('temps')">📅 Le Temps</button>
+  <button onclick="showPage('adverbes')">📍 Les Adverbes</button>
+  <button onclick="showPage('verbes')">🔤 Les Verbes</button>
+</nav>
+
+<main id="mainContent">
+
+<!-- ===================== LA CHAMBRE ===================== -->
+<div id="page-chambre" class="page active">
+  <h2 class="section-title">🛏️ La Chambre</h2>
+  <p class="section-subtitle">Bedroom vocabulary — click a card to see its definition!</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('chambre','flashcards')">🃏 Flashcards</button>
+    <button class="activity-tab" onclick="switchActivity('chambre','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('chambre','match-en')">🔗 Match (English)</button>
+    <button class="activity-tab" onclick="switchActivity('chambre','guess')">🤔 Deviner le mot</button>
+  </div>
+  <div id="chambre-flashcards" class="activity-area active">
+    <div class="flashcard-grid" id="fc-chambre"></div>
+  </div>
+  <div id="chambre-match-fr" class="activity-area">
+    <div id="mfr-chambre"></div>
+  </div>
+  <div id="chambre-match-en" class="activity-area">
+    <div id="men-chambre"></div>
+  </div>
+  <div id="chambre-guess" class="activity-area">
+    <div id="guess-chambre"></div>
+  </div>
+</div>
+
+<!-- ===================== LA NATURE ===================== -->
+<div id="page-nature" class="page">
+  <h2 class="section-title">🏞️ La Nature et les Paysages</h2>
+  <p class="section-subtitle">Nature & landscape vocabulary</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('nature','flashcards')">🃏 Flashcards</button>
+    <button class="activity-tab" onclick="switchActivity('nature','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('nature','match-en')">🔗 Match (English)</button>
+    <button class="activity-tab" onclick="switchActivity('nature','write')">✍️ Écrire le mot</button>
+  </div>
+  <div id="nature-flashcards" class="activity-area active"><div class="flashcard-grid" id="fc-nature"></div></div>
+  <div id="nature-match-fr" class="activity-area"><div id="mfr-nature"></div></div>
+  <div id="nature-match-en" class="activity-area"><div id="men-nature"></div></div>
+  <div id="nature-write" class="activity-area"><div id="write-nature"></div></div>
+</div>
+
+<!-- ===================== LA VILLE ===================== -->
+<div id="page-ville" class="page">
+  <h2 class="section-title">🏙️ La Ville</h2>
+  <p class="section-subtitle">City & buildings vocabulary</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('ville','flashcards')">🃏 Flashcards</button>
+    <button class="activity-tab" onclick="switchActivity('ville','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('ville','match-en')">🔗 Match (English)</button>
+    <button class="activity-tab" onclick="switchActivity('ville','write')">✍️ Écrire le mot</button>
+  </div>
+  <div id="ville-flashcards" class="activity-area active"><div class="flashcard-grid" id="fc-ville"></div></div>
+  <div id="ville-match-fr" class="activity-area"><div id="mfr-ville"></div></div>
+  <div id="ville-match-en" class="activity-area"><div id="men-ville"></div></div>
+  <div id="ville-write" class="activity-area"><div id="write-ville"></div></div>
+</div>
+
+<!-- ===================== L'IDENTITÉ ===================== -->
+<div id="page-identite" class="page">
+  <h2 class="section-title">👤 L'Identité</h2>
+  <p class="section-subtitle">Identity vocabulary — names, ages, descriptions</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('identite','flashcards')">🃏 Flashcards</button>
+    <button class="activity-tab" onclick="switchActivity('identite','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('identite','match-en')">🔗 Match (English)</button>
+    <button class="activity-tab" onclick="switchActivity('identite','write')">✍️ Écrire le mot</button>
+  </div>
+  <div id="identite-flashcards" class="activity-area active"><div class="flashcard-grid" id="fc-identite"></div></div>
+  <div id="identite-match-fr" class="activity-area"><div id="mfr-identite"></div></div>
+  <div id="identite-match-en" class="activity-area"><div id="men-identite"></div></div>
+  <div id="identite-write" class="activity-area"><div id="write-identite"></div></div>
+</div>
+
+<!-- ===================== COULEURS ===================== -->
+<div id="page-couleurs" class="page">
+  <h2 class="section-title">🎨 Les Couleurs</h2>
+  <p class="section-subtitle">Click any colour to hear its pronunciation!</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('couleurs','swatches')">🎨 Les Couleurs</button>
+    <button class="activity-tab" onclick="switchActivity('couleurs','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('couleurs','match-en')">🔗 Match (English)</button>
+    <button class="activity-tab" onclick="switchActivity('couleurs','write')">✍️ Écrire le mot</button>
+  </div>
+  <div id="couleurs-swatches" class="activity-area active"><div class="colors-grid" id="colors-grid"></div></div>
+  <div id="couleurs-match-fr" class="activity-area"><div id="mfr-couleurs"></div></div>
+  <div id="couleurs-match-en" class="activity-area"><div id="men-couleurs"></div></div>
+  <div id="couleurs-write" class="activity-area"><div id="write-couleurs"></div></div>
+</div>
+
+<!-- ===================== LE CORPS ===================== -->
+<div id="page-corps" class="page">
+  <h2 class="section-title">🧍 Le Corps Humain</h2>
+  <p class="section-subtitle">Body parts vocabulary</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('corps','list')">🧍 Le Corps</button>
+    <button class="activity-tab" onclick="switchActivity('corps','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('corps','match-en')">🔗 Match (English)</button>
+    <button class="activity-tab" onclick="switchActivity('corps','write')">✍️ Écrire le mot</button>
+  </div>
+  <div id="corps-list" class="activity-area active"><div class="body-grid" id="body-grid"></div></div>
+  <div id="corps-match-fr" class="activity-area"><div id="mfr-corps"></div></div>
+  <div id="corps-match-en" class="activity-area"><div id="men-corps"></div></div>
+  <div id="corps-write" class="activity-area"><div id="write-corps"></div></div>
+</div>
+
+<!-- ===================== LE TEMPS ===================== -->
+<div id="page-temps" class="page">
+  <h2 class="section-title">📅 Le Temps</h2>
+  <p class="section-subtitle">Days, months, and time expressions</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('temps','jours')">📅 Jours</button>
+    <button class="activity-tab" onclick="switchActivity('temps','mois')">🗓️ Mois</button>
+    <button class="activity-tab" onclick="switchActivity('temps','flashcards')">🃏 Flashcards</button>
+    <button class="activity-tab" onclick="switchActivity('temps','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('temps','match-en')">🔗 Match (English)</button>
+  </div>
+  <div id="temps-jours" class="activity-area active"><div class="calendar-grid" id="jours-grid"></div></div>
+  <div id="temps-mois" class="activity-area"><div class="calendar-grid" id="mois-grid"></div></div>
+  <div id="temps-flashcards" class="activity-area"><div class="flashcard-grid" id="fc-temps"></div></div>
+  <div id="temps-match-fr" class="activity-area"><div id="mfr-temps"></div></div>
+  <div id="temps-match-en" class="activity-area"><div id="men-temps"></div></div>
+</div>
+
+<!-- ===================== ADVERBES ===================== -->
+<div id="page-adverbes" class="page">
+  <h2 class="section-title">📍 Les Adverbes</h2>
+  <p class="section-subtitle">Place, time, and quantity adverbs</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('adverbes','flashcards')">🃏 Flashcards</button>
+    <button class="activity-tab" onclick="switchActivity('adverbes','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('adverbes','match-en')">🔗 Match (English)</button>
+    <button class="activity-tab" onclick="switchActivity('adverbes','write')">✍️ Écrire le mot</button>
+  </div>
+  <div id="adverbes-flashcards" class="activity-area active"><div class="flashcard-grid" id="fc-adverbes"></div></div>
+  <div id="adverbes-match-fr" class="activity-area"><div id="mfr-adverbes"></div></div>
+  <div id="adverbes-match-en" class="activity-area"><div id="men-adverbes"></div></div>
+  <div id="adverbes-write" class="activity-area"><div id="write-adverbes"></div></div>
+</div>
+
+<!-- ===================== VERBES ===================== -->
+<div id="page-verbes" class="page">
+  <h2 class="section-title">🔤 Les Verbes</h2>
+  <p class="section-subtitle">Common French verbs</p>
+  <div class="activity-tabs">
+    <button class="activity-tab active" onclick="switchActivity('verbes','list')">📋 Liste</button>
+    <button class="activity-tab" onclick="switchActivity('verbes','match-fr')">🔗 Match (Définition)</button>
+    <button class="activity-tab" onclick="switchActivity('verbes','match-en')">🔗 Match (English)</button>
+    <button class="activity-tab" onclick="switchActivity('verbes','write')">✍️ Écrire le mot</button>
+  </div>
+  <div id="verbes-list" class="activity-area active"><div class="verbs-grid" id="verbs-grid"></div></div>
+  <div id="verbes-match-fr" class="activity-area"><div id="mfr-verbes"></div></div>
+  <div id="verbes-match-en" class="activity-area"><div id="men-verbes"></div></div>
+  <div id="verbes-write" class="activity-area"><div id="write-verbes"></div></div>
+</div>
+
+</main>
+
+<script>
+// ============================================================
+//  VOCABULARY DATA
+// ============================================================
+const VOCAB = {
+  chambre: [
+    {fr:"la chambre",en:"bedroom",emoji:"🛏️",def:"La pièce où on dort et se repose."},
+    {fr:"propre",en:"clean",emoji:"✨",def:"Qui n'est pas sale, bien entretenu."},
+    {fr:"spacieuse",en:"spacious",emoji:"↔️",def:"Une chambre grande et avec beaucoup d'espace."},
+    {fr:"le lit",en:"bed",emoji:"🛏️",def:"Le meuble où on dort la nuit."},
+    {fr:"les coussins",en:"cushions",emoji:"🪑",def:"Des petits oreillers décoratifs pour le confort."},
+    {fr:"la couverture",en:"blanket",emoji:"🧣",def:"Un tissu chaud pour se couvrir au lit."},
+    {fr:"la table de chevet",en:"bedside table",emoji:"🗄️",def:"La petite table à côté du lit."},
+    {fr:"devant",en:"in front of",emoji:"⬆️",def:"Du côté face, à l'avant de quelque chose."},
+    {fr:"à côté",en:"next to",emoji:"↔️",def:"À la position adjacente, près de quelque chose."},
+    {fr:"la fenêtre",en:"window",emoji:"🪟",def:"Une ouverture dans le mur pour laisser entrer la lumière."},
+    {fr:"le bureau",en:"desk",emoji:"🖥️",def:"Une table de travail pour étudier ou travailler."},
+    {fr:"les tiroirs",en:"drawers",emoji:"🗄️",def:"Des compartiments que l'on tire pour ranger des objets."},
+    {fr:"rangé",en:"tidy",emoji:"📦",def:"Bien organisé et en ordre."},
+    {fr:"les papiers",en:"papers",emoji:"📄",def:"Des feuilles de papier avec des notes ou des documents."},
+    {fr:"à droite",en:"on the right",emoji:"➡️",def:"Du côté droit."},
+    {fr:"l'armoire",en:"wardrobe",emoji:"🚪",def:"Un grand meuble pour ranger les vêtements."},
+    {fr:"le placard",en:"cupboard",emoji:"🚪",def:"Un espace de rangement fermé par une porte."},
+    {fr:"les affaires",en:"belongings",emoji:"🎒",def:"Les objets personnels que l'on possède."},
+    {fr:"les murs",en:"walls",emoji:"🧱",def:"Les surfaces verticales qui délimitent une pièce."},
+    {fr:"les posters",en:"posters",emoji:"🖼️",def:"Des grandes images décoratives accrochées au mur."},
+    {fr:"les oreillers",en:"pillows",emoji:"🛏️",def:"Des coussins moelleux pour poser la tête au lit."},
+    {fr:"la couette",en:"duvet",emoji:"🛏️",def:"Une couverture épaisse et douce pour le lit."},
+    {fr:"par terre",en:"on the floor",emoji:"⬇️",def:"Sur le sol, à même le plancher."},
+    {fr:"l'ordinateur",en:"computer",emoji:"💻",def:"Un appareil électronique pour travailler et naviguer."},
+    {fr:"à gauche",en:"on the left",emoji:"⬅️",def:"Du côté gauche."},
+    {fr:"les vêtements",en:"clothes",emoji:"👕",def:"Les habits que l'on porte sur le corps."},
+    {fr:"les chaussures",en:"shoes",emoji:"👟",def:"Un objet fabriqué destiné à protéger et soutenir le pied humain."},
+    {fr:"ranger",en:"to tidy up",emoji:"📦",def:"Mettre les choses à leur place, organiser."},
+    {fr:"le bruit",en:"noise",emoji:"🔊",def:"Un son, parfois désagréable, que l'on entend."},
+    {fr:"grande",en:"big",emoji:"⬆️",def:"De grande taille, qui occupe beaucoup d'espace."},
+    {fr:"lumineuse",en:"bright/sunny",emoji:"☀️",def:"Une chambre qui reçoit beaucoup de lumière naturelle."},
+  ],
+  nature: [
+    {fr:"le lac",en:"lake",emoji:"🏞️",def:"Une étendue d'eau douce entourée de terre."},
+    {fr:"la montagne",en:"mountain",emoji:"⛰️",def:"Une grande élévation naturelle de terrain."},
+    {fr:"le nuage",en:"cloud",emoji:"☁️",def:"Une masse de vapeur d'eau visible dans le ciel."},
+    {fr:"le ciel",en:"sky",emoji:"🌤️",def:"L'espace au-dessus de la terre, bleu en journée."},
+    {fr:"le glacier",en:"glacier",emoji:"🧊",def:"Une grande masse de glace qui se déplace lentement."},
+    {fr:"le rocher",en:"rock/boulder",emoji:"🪨",def:"Une masse de pierre dure dans la nature."},
+    {fr:"l'herbe",en:"grass",emoji:"🌿",def:"La végétation verte et basse qui couvre le sol."},
+    {fr:"le ruisseau",en:"stream",emoji:"💧",def:"Un petit cours d'eau dans la nature."},
+    {fr:"la pierre",en:"stone",emoji:"🪨",def:"Un petit morceau de roche naturelle."},
+    {fr:"le pont",en:"bridge",emoji:"🌉",def:"Une construction pour traverser une rivière ou une route."},
+    {fr:"la passerelle",en:"footbridge",emoji:"🌁",def:"Un petit pont pour les piétons."},
+    {fr:"la rivière",en:"river",emoji:"🏞️",def:"Un cours d'eau qui se jette dans un fleuve ou la mer."},
+    {fr:"le fleuve",en:"large river",emoji:"🌊",def:"Un grand cours d'eau qui se jette dans la mer."},
+    {fr:"le coucher de soleil",en:"sunset",emoji:"🌅",def:"Le moment où le soleil disparaît à l'horizon le soir."},
+    {fr:"le lever de soleil",en:"sunrise",emoji:"🌄",def:"Le moment où le soleil apparaît à l'horizon le matin."},
+    {fr:"l'arbre",en:"tree",emoji:"🌳",def:"Une grande plante avec un tronc et des branches."},
+  ],
+  ville: [
+    {fr:"les bâtiments",en:"buildings",emoji:"🏢",def:"Des constructions où les gens vivent ou travaillent."},
+    {fr:"les immeubles",en:"apartment blocks",emoji:"🏬",def:"De grands bâtiments avec plusieurs appartements."},
+    {fr:"le gratte-ciel",en:"skyscraper",emoji:"🏙️",def:"Un bâtiment très haut qui touche presque le ciel."},
+    {fr:"l'église",en:"church",emoji:"⛪",def:"Un lieu de culte pour les chrétiens."},
+    {fr:"le dôme",en:"dome",emoji:"🕌",def:"Un toit en forme de demi-sphère sur un bâtiment."},
+    {fr:"la rue",en:"street",emoji:"🛣️",def:"Une voie dans une ville ou un village."},
+    {fr:"la place",en:"square/plaza",emoji:"🏛️",def:"Un grand espace ouvert dans une ville."},
+  ],
+  identite: [
+    {fr:"le nom",en:"surname/name",emoji:"📛",def:"Le mot qui identifie une personne ou une famille."},
+    {fr:"le prénom",en:"first name",emoji:"🙋",def:"Le nom personnel donné à la naissance."},
+    {fr:"l'âge",en:"age",emoji:"🎂",def:"Le nombre d'années qu'une personne a vécu."},
+    {fr:"la nationalité",en:"nationality",emoji:"🌍",def:"Le pays dont on est citoyen."},
+    {fr:"la langue",en:"language",emoji:"💬",def:"Le système de communication parlé et écrit."},
+    {fr:"le lieu de naissance",en:"place of birth",emoji:"📍",def:"La ville ou le pays où une personne est née."},
+    {fr:"la date de naissance",en:"date of birth",emoji:"📅",def:"Le jour, le mois et l'année où on est né."},
+    {fr:"l'adresse",en:"address",emoji:"🏠",def:"L'endroit précis où une personne habite."},
+    {fr:"le pays",en:"country",emoji:"🗺️",def:"Un territoire avec ses propres frontières et gouvernement."},
+    {fr:"la ville",en:"city/town",emoji:"🏙️",def:"Un grand endroit habité avec des rues et des bâtiments."},
+    {fr:"la profession",en:"profession",emoji:"💼",def:"Le travail ou le métier qu'une personne exerce."},
+    {fr:"les yeux",en:"eyes",emoji:"👀",def:"Les organes de la vue."},
+    {fr:"la taille",en:"height",emoji:"📏",def:"La mesure de la hauteur d'une personne."},
+    {fr:"homme",en:"man",emoji:"👨",def:"Un être humain de sexe masculin adulte."},
+    {fr:"femme",en:"woman",emoji:"👩",def:"Un être humain de sexe féminin adulte."},
+    {fr:"enfant",en:"child",emoji:"🧒",def:"Un être humain jeune, qui n'est pas encore adulte."},
+    {fr:"adulte",en:"adult",emoji:"🧑",def:"Une personne qui a atteint l'âge de la maturité."},
+    {fr:"marié(e)",en:"married",emoji:"💍",def:"Une personne qui a un mari ou une femme."},
+    {fr:"célibataire",en:"single",emoji:"🙋",def:"Une personne qui n'est pas mariée."},
+  ],
+  couleurs: [
+    {fr:"rouge",en:"red",hex:"#e63946"},
+    {fr:"bleu",en:"blue",hex:"#1a6fc4"},
+    {fr:"vert",en:"green",hex:"#2dc653"},
+    {fr:"jaune",en:"yellow",hex:"#f4d03f"},
+    {fr:"orange",en:"orange",hex:"#f4812b"},
+    {fr:"violet",en:"purple",hex:"#8e44ad"},
+    {fr:"rose",en:"pink",hex:"#f48fb1"},
+    {fr:"blanc",en:"white",hex:"#f5f5f5",border:true},
+    {fr:"noir",en:"black",hex:"#222222"},
+    {fr:"gris",en:"grey",hex:"#888888"},
+    {fr:"marron",en:"brown",hex:"#7b5c3c"},
+    {fr:"beige",en:"beige",hex:"#d4b896"},
+    {fr:"turquoise",en:"turquoise",hex:"#1abc9c"},
+    {fr:"doré",en:"golden",hex:"#d4ac0d"},
+    {fr:"argenté",en:"silver",hex:"#bfc9ca"},
+    {fr:"bordeaux",en:"burgundy",hex:"#7b241c"},
+    {fr:"ivoire",en:"ivory",hex:"#f8f3e6",border:true},
+    {fr:"corail",en:"coral",hex:"#ff7f7f"},
+    {fr:"indigo",en:"indigo",hex:"#3d5a99"},
+    {fr:"crème",en:"cream",hex:"#fffdd0",border:true},
+  ],
+  corps: [
+    {fr:"la tête",en:"head",emoji:"🗣️"},
+    {fr:"le visage",en:"face",emoji:"😊"},
+    {fr:"les yeux",en:"eyes",emoji:"👀"},
+    {fr:"le nez",en:"nose",emoji:"👃"},
+    {fr:"la bouche",en:"mouth",emoji:"👄"},
+    {fr:"les oreilles",en:"ears",emoji:"👂"},
+    {fr:"les cheveux",en:"hair",emoji:"💇"},
+    {fr:"le cou",en:"neck",emoji:"🦒"},
+    {fr:"les épaules",en:"shoulders",emoji:"🤷"},
+    {fr:"les bras",en:"arms",emoji:"💪"},
+    {fr:"les coudes",en:"elbows",emoji:"🦾"},
+    {fr:"les mains",en:"hands",emoji:"🤲"},
+    {fr:"les doigts",en:"fingers",emoji:"☝️"},
+    {fr:"la poitrine",en:"chest",emoji:"🫁"},
+    {fr:"le ventre",en:"belly/stomach",emoji:"🫃"},
+    {fr:"le dos",en:"back",emoji:"🔙"},
+    {fr:"les hanches",en:"hips",emoji:"🕺"},
+    {fr:"les jambes",en:"legs",emoji:"🦵"},
+    {fr:"les genoux",en:"knees",emoji:"🦵"},
+    {fr:"les pieds",en:"feet",emoji:"🦶"},
+    {fr:"les orteils",en:"toes",emoji:"🦶"},
+    {fr:"la peau",en:"skin",emoji:"🖐️"},
+    {fr:"le cœur",en:"heart",emoji:"❤️"},
+    {fr:"les poumons",en:"lungs",emoji:"🫁"},
+  ],
+  jours: [
+    {num:"1",fr:"lundi",en:"Monday"},
+    {num:"2",fr:"mardi",en:"Tuesday"},
+    {num:"3",fr:"mercredi",en:"Wednesday"},
+    {num:"4",fr:"jeudi",en:"Thursday"},
+    {num:"5",fr:"vendredi",en:"Friday"},
+    {num:"6",fr:"samedi",en:"Saturday"},
+    {num:"7",fr:"dimanche",en:"Sunday"},
+  ],
+  mois: [
+    {num:"01",fr:"janvier",en:"January"},
+    {num:"02",fr:"février",en:"February"},
+    {num:"03",fr:"mars",en:"March"},
+    {num:"04",fr:"avril",en:"April"},
+    {num:"05",fr:"mai",en:"May"},
+    {num:"06",fr:"juin",en:"June"},
+    {num:"07",fr:"juillet",en:"July"},
+    {num:"08",fr:"août",en:"August"},
+    {num:"09",fr:"septembre",en:"September"},
+    {num:"10",fr:"octobre",en:"October"},
+    {num:"11",fr:"novembre",en:"November"},
+    {num:"12",fr:"décembre",en:"December"},
+  ],
+  temps: [
+    {fr:"aujourd'hui",en:"today",emoji:"📅",def:"Le jour présent, maintenant."},
+    {fr:"demain",en:"tomorrow",emoji:"➡️",def:"Le jour après aujourd'hui."},
+    {fr:"après-demain",en:"the day after tomorrow",emoji:"⏭️",def:"Deux jours après aujourd'hui."},
+    {fr:"hier",en:"yesterday",emoji:"⬅️",def:"Le jour avant aujourd'hui."},
+    {fr:"avant-hier",en:"the day before yesterday",emoji:"⏮️",def:"Deux jours avant aujourd'hui."},
+    {fr:"le lendemain",en:"the next day",emoji:"🔜",def:"Le jour suivant un événement."},
+    {fr:"la veille",en:"the day before",emoji:"🔛",def:"Le jour précédant un événement."},
+    {fr:"maintenant",en:"now",emoji:"⏱️",def:"À ce moment précis, immédiatement."},
+    {fr:"bientôt",en:"soon",emoji:"🔜",def:"Dans un proche avenir."},
+    {fr:"tout à l'heure",en:"in a moment / a moment ago",emoji:"⏰",def:"Dans très peu de temps ou il y a très peu de temps."},
+    {fr:"avant",en:"before",emoji:"⏪",def:"À un moment antérieur."},
+    {fr:"après",en:"after",emoji:"⏩",def:"À un moment postérieur."},
+    {fr:"encore",en:"again/still",emoji:"🔁",def:"Une autre fois, ou toujours."},
+    {fr:"déjà",en:"already",emoji:"✅",def:"Avant le moment présent, plus tôt que prévu."},
+    {fr:"souvent",en:"often",emoji:"🔄",def:"Beaucoup de fois, fréquemment."},
+    {fr:"parfois",en:"sometimes",emoji:"🎲",def:"De temps en temps, pas toujours."},
+    {fr:"toujours",en:"always",emoji:"♾️",def:"En toutes circonstances, sans exception."},
+    {fr:"tard",en:"late",emoji:"🌙",def:"À une heure avancée de la journée."},
+    {fr:"tôt",en:"early",emoji:"🌅",def:"Au début de la journée ou avant l'heure prévue."},
+    {fr:"le jour",en:"day",emoji:"☀️",def:"La période de lumière entre le lever et le coucher du soleil."},
+    {fr:"la nuit",en:"night",emoji:"🌙",def:"La période d'obscurité entre le coucher et le lever du soleil."},
+    {fr:"le matin",en:"morning",emoji:"🌤️",def:"La première partie de la journée."},
+    {fr:"l'après-midi",en:"afternoon",emoji:"🌞",def:"La période de la journée après le midi."},
+    {fr:"le soir",en:"evening",emoji:"🌆",def:"La fin de la journée avant la nuit."},
+    {fr:"midi",en:"noon",emoji:"🌝",def:"12 heures, le milieu de la journée."},
+    {fr:"minuit",en:"midnight",emoji:"🌑",def:"12 heures la nuit, le milieu de la nuit."},
+    {fr:"la semaine",en:"week",emoji:"📆",def:"Une période de sept jours."},
+    {fr:"le mois",en:"month",emoji:"📅",def:"Une période d'environ trente jours."},
+    {fr:"l'année",en:"year",emoji:"🗓️",def:"Une période de douze mois ou 365 jours."},
+  ],
+  adverbes: [
+    {fr:"ici",en:"here",emoji:"📍",def:"À l'endroit où je me trouve."},
+    {fr:"là",en:"there",emoji:"👉",def:"À un endroit précis, proche."},
+    {fr:"là-bas",en:"over there",emoji:"👈",def:"À un endroit plus loin."},
+    {fr:"devant",en:"in front",emoji:"⬆️",def:"À l'avant, face à quelque chose."},
+    {fr:"derrière",en:"behind",emoji:"⬇️",def:"À l'arrière, dans le dos."},
+    {fr:"dedans",en:"inside",emoji:"📦",def:"À l'intérieur de quelque chose."},
+    {fr:"dehors",en:"outside",emoji:"🏞️",def:"À l'extérieur."},
+    {fr:"sur",en:"on/on top of",emoji:"⬆️",def:"Au-dessus et en contact avec une surface."},
+    {fr:"sous",en:"under",emoji:"⬇️",def:"En dessous de quelque chose."},
+    {fr:"dans",en:"in/inside",emoji:"🫙",def:"À l'intérieur d'un espace."},
+    {fr:"à gauche",en:"on the left",emoji:"⬅️",def:"Du côté gauche."},
+    {fr:"à droite",en:"on the right",emoji:"➡️",def:"Du côté droit."},
+    {fr:"en haut",en:"up/above",emoji:"⬆️",def:"Vers le haut, dans la partie supérieure."},
+    {fr:"en bas",en:"down/below",emoji:"⬇️",def:"Vers le bas, dans la partie inférieure."},
+    {fr:"près",en:"near",emoji:"🤏",def:"À une courte distance."},
+    {fr:"loin",en:"far",emoji:"🔭",def:"À une grande distance."},
+    {fr:"très",en:"very",emoji:"💯",def:"À un degré élevé, beaucoup."},
+    {fr:"beaucoup",en:"a lot",emoji:"📈",def:"En grande quantité ou intensité."},
+    {fr:"un peu",en:"a little",emoji:"🤏",def:"En petite quantité."},
+    {fr:"trop",en:"too much",emoji:"⚠️",def:"En quantité excessive."},
+    {fr:"assez",en:"enough",emoji:"✅",def:"En quantité suffisante."},
+    {fr:"presque",en:"almost",emoji:"🎯",def:"Pas tout à fait, à peu de chose près."},
+    {fr:"vite",en:"quickly",emoji:"⚡",def:"À grande vitesse, rapidement."},
+    {fr:"lentement",en:"slowly",emoji:"🐌",def:"À petite vitesse, sans se presser."},
+    {fr:"bien",en:"well",emoji:"👍",def:"De manière correcte et satisfaisante."},
+    {fr:"immédiatement",en:"immediately",emoji:"⚡",def:"Sans délai, tout de suite."},
+    {fr:"aussitôt",en:"at once",emoji:"🏃",def:"Dès que possible, immédiatement."},
+    {fr:"avec",en:"with",emoji:"🤝",def:"En compagnie de, en ayant."},
+    {fr:"sans",en:"without",emoji:"🚫",def:"En l'absence de, pas avec."},
+    {fr:"plus",en:"more",emoji:"➕",def:"En plus grande quantité."},
+    {fr:"moins",en:"less",emoji:"➖",def:"En plus petite quantité."},
+  ],
+  verbes: [
+    {fr:"être",en:"to be",emoji:"🧑",ex:"Je suis étudiant."},
+    {fr:"avoir",en:"to have",emoji:"🤲",ex:"J'ai un livre."},
+    {fr:"faire",en:"to do/make",emoji:"🛠️",ex:"Je fais mes devoirs."},
+    {fr:"aller",en:"to go",emoji:"🚶",ex:"Je vais à l'école."},
+    {fr:"venir",en:"to come",emoji:"🏃",ex:"Tu viens ici."},
+    {fr:"voir",en:"to see",emoji:"👁️",ex:"Je vois la montagne."},
+    {fr:"pouvoir",en:"to be able to",emoji:"💪",ex:"Je peux t'aider."},
+    {fr:"vouloir",en:"to want",emoji:"🙋",ex:"Je veux manger."},
+    {fr:"savoir",en:"to know",emoji:"🧠",ex:"Je sais la réponse."},
+    {fr:"parler",en:"to speak",emoji:"💬",ex:"Je parle français."},
+    {fr:"écouter",en:"to listen",emoji:"👂",ex:"J'écoute de la musique."},
+    {fr:"regarder",en:"to watch/look",emoji:"👀",ex:"Je regarde la télé."},
+    {fr:"manger",en:"to eat",emoji:"🍽️",ex:"Nous mangeons ensemble."},
+    {fr:"boire",en:"to drink",emoji:"🥤",ex:"Je bois de l'eau."},
+    {fr:"lire",en:"to read",emoji:"📖",ex:"Elle lit un roman."},
+    {fr:"écrire",en:"to write",emoji:"✍️",ex:"J'écris une lettre."},
+    {fr:"jouer",en:"to play",emoji:"🎮",ex:"Il joue au football."},
+    {fr:"travailler",en:"to work",emoji:"💼",ex:"Elle travaille à Paris."},
+    {fr:"habiter",en:"to live/reside",emoji:"🏠",ex:"J'habite en France."},
+    {fr:"aimer",en:"to like/love",emoji:"❤️",ex:"J'aime le chocolat."},
+    {fr:"comprendre",en:"to understand",emoji:"💡",ex:"Je comprends le français."},
+    {fr:"apprendre",en:"to learn",emoji:"📚",ex:"J'apprends une nouvelle langue."},
+    {fr:"partir",en:"to leave",emoji:"🚪",ex:"Je pars demain."},
+    {fr:"arriver",en:"to arrive",emoji:"✈️",ex:"Elle arrive à midi."},
+    {fr:"se lever",en:"to get up",emoji:"🌅",ex:"Je me lève à 7 heures."},
+    {fr:"se coucher",en:"to go to bed",emoji:"🌙",ex:"Il se couche tard."},
+    {fr:"s'appeler",en:"to be called",emoji:"📛",ex:"Je m'appelle Marie."},
+    {fr:"rêver",en:"to dream",emoji:"💭",ex:"Je rêve de voyager."},
+    {fr:"ranger",en:"to tidy up",emoji:"📦",ex:"Je range ma chambre."},
+    {fr:"gagner",en:"to win/earn",emoji:"🏆",ex:"Nous gagnons le match."},
+    {fr:"remplir",en:"to fill",emoji:"🪣",ex:"Remplis le verre d'eau."},
+    {fr:"partager",en:"to share",emoji:"🤝",ex:"Elle partage son repas."},
+  ],
+};
+
+// ============================================================
+//  SPEECH SYNTHESIS
+// ============================================================
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'fr-FR';
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+// ============================================================
+//  PAGE NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function switchActivity(category, activity) {
+  const prefix = category + '-';
+  document.querySelectorAll('#page-' + category + ' .activity-area').forEach(a => a.classList.remove('active'));
+  document.getElementById(prefix + activity).classList.add('active');
+  document.querySelectorAll('#page-' + category + ' .activity-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ============================================================
+//  FLASHCARDS
+// ============================================================
+function buildFlashcards(category, containerId) {
+  const data = VOCAB[category];
+  const container = document.getElementById(containerId);
+  if (!container || !data) return;
+  container.innerHTML = data.map((w, i) => `
+    <div class="flashcard-wrapper">
+      <div class="flashcard" id="fc-${category}-${i}" onclick="this.classList.toggle('flipped')">
+        <div class="flashcard-front">
+          <span class="card-emoji">${w.emoji || '📝'}</span>
+          <div class="card-word">${w.fr}</div>
+          <button class="card-audio-btn" onclick="event.stopPropagation();speak('${w.fr.replace(/'/g,"\\'")}')">🔊</button>
+          <span class="card-hint">Cliquez pour retourner</span>
+        </div>
+        <div class="flashcard-back">
+          <span class="card-emoji">${w.emoji || '📝'}</span>
+          <div class="card-word" style="color:white">${w.fr}</div>
+          ${w.def ? `<div class="card-def">${w.def}</div>` : ''}
+          <div class="card-translation">${w.en}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//  MATCHING GAMES
+// ============================================================
+let matchState = {};
+
+function buildMatch(category, containerId, mode) {
+  const allData = VOCAB[category];
+  const data = shuffleArr([...allData]).slice(0, 8);
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const key = containerId;
+  matchState[key] = { selected: null, matched: 0, total: data.length, data };
+
+  const words = shuffleArr(data.map(w => ({text: w.fr, id: w.fr, side:'left'})));
+  const defs  = shuffleArr(data.map(w => ({text: mode === 'fr' ? (w.def || w.en) : w.en, id: w.fr, side:'right'})));
+  const leftLabel  = mode === 'fr' ? 'Mot en français' : 'Mot en français';
+  const rightLabel = mode === 'fr' ? 'Définition en français' : 'Traduction en anglais';
+
+  container.innerHTML = `
+    <div class="score-badge">⭐ Score : <span id="score-${key}">0</span> / ${data.length}</div>
+    <div class="match-container">
+      <div class="match-col">
+        <h3>${leftLabel}</h3>
+        ${words.map(w => `<div class="match-item" id="ml-${key}-${w.id}" onclick="selectMatch('${key}','${w.id}','left','${mode}')">${w.text} <button style="background:none;border:none;cursor:pointer;font-size:0.9rem" onclick="event.stopPropagation();speak('${w.text.replace(/'/g,"\\'")}')">🔊</button></div>`).join('')}
+      </div>
+      <div class="match-col">
+        <h3>${rightLabel}</h3>
+        ${defs.map(w => `<div class="match-item" id="mr-${key}-${w.id}" onclick="selectMatch('${key}','${w.id}','right','${mode}')">${w.text}</div>`).join('')}
+      </div>
+    </div>
+    <button class="btn-secondary" style="margin-top:20px" onclick="buildMatch('${category}','${containerId}','${mode}')">🔀 Nouveau jeu</button>
+    <div id="congrats-${key}" class="congrats"><span class="confetti">🎉</span><h2>Bravo ! Parfait !</h2><p>Tu as tout trouvé !</p></div>
+  `;
+}
+
+function selectMatch(key, id, side, mode) {
+  const state = matchState[key];
+  if (!state) return;
+  const el = document.getElementById((side === 'left' ? 'ml-' : 'mr-') + key + '-' + id);
+  if (!el || el.classList.contains('correct')) return;
+
+  if (!state.selected) {
+    state.selected = { id, side };
+    el.classList.add('selected');
+  } else {
+    if (state.selected.side === side) {
+      document.querySelectorAll(`[id^="ml-${key}-"], [id^="mr-${key}-"]`).forEach(e => e.classList.remove('selected'));
+      state.selected = { id, side };
+      el.classList.add('selected');
+      return;
+    }
+    if (state.selected.id === id) {
+      const leftEl  = document.getElementById('ml-' + key + '-' + id);
+      const rightEl = document.getElementById('mr-' + key + '-' + id);
+      leftEl.classList.remove('selected'); leftEl.classList.add('correct');
+      rightEl.classList.remove('selected'); rightEl.classList.add('correct');
+      state.matched++;
+      document.getElementById('score-' + key).textContent = state.matched;
+      if (state.matched === state.total) {
+        document.getElementById('congrats-' + key).classList.add('show');
+      }
+    } else {
+      const prevEl = document.getElementById((state.selected.side === 'left' ? 'ml-' : 'mr-') + key + '-' + state.selected.id);
+      el.classList.add('incorrect');
+      if (prevEl) prevEl.classList.add('incorrect');
+      setTimeout(() => {
+        el.classList.remove('incorrect', 'selected');
+        if (prevEl) prevEl.classList.remove('incorrect', 'selected');
+      }, 700);
+    }
+    state.selected = null;
+  }
+}
+
+// ============================================================
+//  WRITE / GUESS ACTIVITY
+// ============================================================
+let writeState = {};
+
+function buildWrite(category, containerId) {
+  const data = shuffleArr([...VOCAB[category]]);
+  const key = containerId;
+  writeState[key] = { data, index: 0, score: 0 };
+  renderWriteCard(key);
+}
+
+function renderWriteCard(key) {
+  const state = writeState[key];
+  const container = document.getElementById(key);
+  if (!container || !state) return;
+  if (state.index >= state.data.length) {
+    container.innerHTML = `<div class="guess-card"><span class="confetti">🎉</span><h2>Terminé !</h2><p>Score : ${state.score} / ${state.data.length}</p><button class="btn-primary" onclick="buildWrite('${key.replace('write-','').replace('guess-','')}','${key}')">Recommencer</button></div>`;
+    return;
+  }
+  const w = state.data[state.index];
+  const progress = Math.round((state.index / state.data.length) * 100);
+  container.innerHTML = `
+    <div class="progress-label">${state.index + 1} / ${state.data.length} — Score : ${state.score}</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" style="width:${progress}%"></div></div>
+    <div class="guess-card">
+      <span class="guess-emoji">${w.emoji || '📝'}</span>
+      <div class="guess-desc">${w.def || w.en}</div>
+      <div class="accent-bar">
+        ${['é','è','ê','ë','à','â','ù','û','î','ô','ç','œ','É','È','Ê','À','Â'].map(a => `<button class="accent-btn" onclick="insertAccent('input-${key}','${a}')">${a}</button>`).join('')}
+      </div>
+      <input class="guess-input" id="input-${key}" placeholder="Écrivez le mot en français..." onkeydown="if(event.key==='Enter')checkWrite('${key}')">
+      <br>
+      <button class="btn-primary" onclick="checkWrite('${key}')">Vérifier ✓</button>
+      <button class="btn-secondary" onclick="skipWrite('${key}')">Passer →</button>
+      <div class="feedback" id="fb-${key}"></div>
+    </div>
+  `;
+  setTimeout(() => document.getElementById('input-' + key)?.focus(), 100);
+}
+
+function insertAccent(inputId, char) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const s = el.selectionStart, e = el.selectionEnd;
+  el.value = el.value.slice(0,s) + char + el.value.slice(e);
+  el.selectionStart = el.selectionEnd = s + 1;
+  el.focus();
+}
+
+function checkWrite(key) {
+  const state = writeState[key];
+  const input = document.getElementById('input-' + key);
+  const fb = document.getElementById('fb-' + key);
+  if (!input || !state) return;
+  const answer = input.value.trim().toLowerCase();
+  const correct = state.data[state.index].fr.toLowerCase().replace(/^(le |la |les |l'|un |une )/,'');
+  const userClean = answer.replace(/^(le |la |les |l'|un |une )/,'');
+  if (userClean === correct || answer === state.data[state.index].fr.toLowerCase()) {
+    state.score++;
+    fb.className = 'feedback correct';
+    fb.textContent = '✅ Excellent ! La réponse est : ' + state.data[state.index].fr;
+  } else {
+    fb.className = 'feedback incorrect';
+    fb.textContent = '❌ La bonne réponse est : ' + state.data[state.index].fr;
+  }
+  setTimeout(() => { state.index++; renderWriteCard(key); }, 1800);
+}
+
+function skipWrite(key) {
+  const state = writeState[key];
+  if (!state) return;
+  state.index++;
+  renderWriteCard(key);
+}
+
+// ============================================================
+//  GUESS (image/emoji clue)
+// ============================================================
+function buildGuess(category, containerId) {
+  buildWrite(category, containerId);
+}
+
+// ============================================================
+//  COLORS
+// ============================================================
+function buildColors() {
+  const grid = document.getElementById('colors-grid');
+  if (!grid) return;
+  grid.innerHTML = VOCAB.couleurs.map(c => `
+    <div class="color-card" onclick="speak('${c.fr}')">
+      <div class="color-swatch" style="background:${c.hex};${c.border?'border:1px solid #ddd':''}"></div>
+      <div class="color-info">
+        <div class="word">${c.fr}</div>
+        <div class="en">${c.en}</div>
+        <button class="card-audio-btn" style="margin:6px auto 0" onclick="event.stopPropagation();speak('${c.fr}')">🔊</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildColorMatch(containerId, mode) {
+  const data = VOCAB.couleurs.map(c => ({fr: c.fr, en: c.en, def: `La couleur ${c.en} en français.`, emoji:'🎨'}));
+  VOCAB._couleurs_match = data;
+  buildMatch('_couleurs_match', containerId, mode);
+}
+
+// ============================================================
+//  BODY PARTS
+// ============================================================
+function buildBody() {
+  const grid = document.getElementById('body-grid');
+  if (!grid) return;
+  grid.innerHTML = VOCAB.corps.map(w => `
+    <div class="body-card" onclick="speak('${w.fr.replace(/'/g,"\\'")}')">
+      <span class="emoji">${w.emoji}</span>
+      <div>
+        <div class="word">${w.fr}</div>
+        <div class="en">${w.en}</div>
+      </div>
+      <button class="card-audio-btn" onclick="event.stopPropagation();speak('${w.fr.replace(/'/g,"\\'")}')">🔊</button>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//  CALENDAR
+// ============================================================
+function buildCalendar() {
+  const joursGrid = document.getElementById('jours-grid');
+  const moisGrid = document.getElementById('mois-grid');
+  if (joursGrid) {
+    joursGrid.innerHTML = VOCAB.jours.map(d => `
+      <div class="cal-card" onclick="speak('${d.fr}')">
+        <div class="num">${d.num}</div>
+        <div class="fr">${d.fr}</div>
+        <div class="en">${d.en}</div>
+        <button class="card-audio-btn" style="margin:8px auto 0" onclick="event.stopPropagation();speak('${d.fr}')">🔊</button>
+      </div>
+    `).join('');
+  }
+  if (moisGrid) {
+    moisGrid.innerHTML = VOCAB.mois.map(m => `
+      <div class="cal-card" onclick="speak('${m.fr}')">
+        <div class="num">${m.num}</div>
+        <div class="fr">${m.fr}</div>
+        <div class="en">${m.en}</div>
+        <button class="card-audio-btn" style="margin:8px auto 0" onclick="event.stopPropagation();speak('${m.fr}')">🔊</button>
+      </div>
+    `).join('');
+  }
+}
+
+// ============================================================
+//  VERBS
+// ============================================================
+function buildVerbs() {
+  const grid = document.getElementById('verbs-grid');
+  if (!grid) return;
+  grid.innerHTML = VOCAB.verbes.map(v => `
+    <div class="verb-card" onclick="speak('${v.fr}')">
+      <div class="infinitive">${v.fr} <button class="card-audio-btn" style="display:inline-flex;width:28px;height:28px;font-size:0.8rem;vertical-align:middle" onclick="event.stopPropagation();speak('${v.fr}')">🔊</button></div>
+      <div class="meaning">${v.en}</div>
+      ${v.ex ? `<div class="example">${v.ex}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+function init() {
+  // Flashcards
+  buildFlashcards('chambre','fc-chambre');
+  buildFlashcards('nature','fc-nature');
+  buildFlashcards('ville','fc-ville');
+  buildFlashcards('identite','fc-identite');
+  buildFlashcards('temps','fc-temps');
+  buildFlashcards('adverbes','fc-adverbes');
+
+  // Match French
+  buildMatch('chambre','mfr-chambre','fr');
+  buildMatch('nature','mfr-nature','fr');
+  buildMatch('ville','mfr-ville','fr');
+  buildMatch('identite','mfr-identite','fr');
+  buildMatch('temps','mfr-temps','fr');
+  buildMatch('adverbes','mfr-adverbes','fr');
+  buildMatch('verbes','mfr-verbes','fr');
+
+  // Match English
+  buildMatch('chambre','men-chambre','en');
+  buildMatch('nature','men-nature','en');
+  buildMatch('ville','men-ville','en');
+  buildMatch('identite','men-identite','en');
+  buildMatch('temps','men-temps','en');
+  buildMatch('adverbes','men-adverbes','en');
+  buildMatch('verbes','men-verbes','en');
+
+  // Write
+  buildWrite('chambre','write-chambre');
+  buildWrite('nature','write-nature');
+  buildWrite('ville','write-ville');
+  buildWrite('identite','write-identite');
+  buildWrite('adverbes','write-adverbes');
+  buildWrite('verbes','write-verbes');
+  buildWrite('couleurs','write-couleurs');
+  buildWrite('corps','write-corps');
+
+  // Guess
+  buildGuess('chambre','guess-chambre');
+
+  // Colors
+  buildColors();
+  // color match — create fake VOCAB entry
+  VOCAB.couleurs_v = VOCAB.couleurs.map(c => ({fr:c.fr,en:c.en,def:`La couleur en français pour "${c.en}".`,emoji:'🎨'}));
+  buildMatch('couleurs_v','mfr-couleurs','fr');
+  buildMatch('couleurs_v','men-couleurs','en');
+
+  // Body
+  buildBody();
+  VOCAB.corps_v = VOCAB.corps.map(c => ({fr:c.fr,en:c.en,def:`Une partie du corps humain : ${c.en}.`,emoji:c.emoji}));
+  buildMatch('corps_v','mfr-corps','fr');
+  buildMatch('corps_v','men-corps','en');
+  buildWrite('corps_v','write-corps');
+
+  // Calendar
+  buildCalendar();
+
+  // Verbs
+  buildVerbs();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
